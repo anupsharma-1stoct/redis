@@ -9,3 +9,11 @@ const worker = new Worker("emails", async (job)=>{
     console.log("Email job completed!", job.id, job.name, job.data);
     {connection}
 });
+
+worker.on("completed", (job)=>{
+    console.log("Job completed!", job.id, job.name, job.data);
+});
+
+worker.on("failed", (err)=>{
+    console.log("Job failed!", err);
+});
