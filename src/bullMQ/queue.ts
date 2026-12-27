@@ -1,7 +1,7 @@
 import { Queue } from "bullmq";
 
 const connection = {
-    host: "localhost",
+    "host": "localhost",
     "post": 6379
 }
 

@@ -1,12 +1,12 @@
-import express from "express";
-const axios = require("axios");
-const redis = require("redis");
+import {Router} from "express";
+import axios from "axios";
+import {client} from "../redis_client.ts";
 
-const app = express();
+const redis_three_router = Router();
 const port = process.env.PORT || 3000;
 
-let redisClient: any;
-redisClient = redis.createClient();
+// let redisClient: any;
+// redisClient = redis.createClient();
 
 /*(async () => {
 
@@ -39,7 +39,7 @@ async function cacheData(req: any, res: any, next: any) {
   const species = req.params.species;
   let results;
   try {
-    const cacheResults = await redisClient.get(species);
+    const cacheResults = await client.get(species);
     console.log(`Checking cache for species:---- ${cacheResults}`);
     if (cacheResults) {
       results = JSON.parse(cacheResults);
@@ -66,7 +66,7 @@ async function getSpeciesData(req: any, res: any) {
     if (results.length === 0) {
       res.status(500).json({ error: "An error occurred while fetching data." });
     }
-    await redisClient.set(species, JSON.stringify(results), {
+    await client.set(species, JSON.stringify(results), {
       EX: 20, // Set expiration time to 20 seconds
       NX: true, // Set expiration time to 20 seconds and only set if key does not exist
     });
@@ -81,22 +81,6 @@ async function getSpeciesData(req: any, res: any) {
   }
 }
 
-app.get("/fish/:species", cacheData, getSpeciesData);
+redis_three_router.get("/fish/:species", cacheData, getSpeciesData);
 
-app.listen(port, async () => {
-  console.log(`App listening on port ${port}`);
-  redisClient.on("error", (error: any) => console.error(`Error : ${error}`));
-
-  redisClient.on("ready", () => {
-    console.log("Redis client is ready");
-  });
-
-  // redisClient.on("connect", () => {
-  //   console.log("Connected to Redis");
-  // });
-
-  await redisClient.connect();
-
-  const pong = await redisClient.ping(); // Purpose: Sends a test command to check if the Redis server is responsive. Should return 'PONG'
-  console.log("Redis says:", pong); // Output: Redis says: PONG
-});
+export {redis_three_router};

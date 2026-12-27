@@ -1,16 +1,16 @@
 import axios from "axios";
 import express from "express";
 import type { Request, Response } from "express";
-import redis_one_controller from "./controllers/redis_one.ts";
 import { redis_connection, client } from "./redis_client.ts";
+import { main_router } from "./routes.ts";
 
 const app = express();
 app.use(express.json());
 
 /* User APIs */
-app.use("/redis_one", redis_one_controller);
+app.use("/redis", main_router);
 
-client.on("error", (err) => console.error("❌ Redis Client Error:", err));
+// client.on("error", (err) => console.error("❌ Redis Client Error:", err));
 
 const port = process.env.PORT || 3000;
 
@@ -43,10 +43,15 @@ async function getSpeciesData(req: Request, res: Response) {
 
 app.get("/fish/:species", getSpeciesData);
 
+process.on("SIGINT", async () => {
+  // Handles graceful shutdown on SIGINT (Ctrl+C)
+  console.log(" Redis server shutting down...");
+  await client.quit(); // Close the Redis client connection gracefully
+  console.log("Redis client connection closed!");
+  process.exit(0);
+});
+
 app.listen(port, async () => {
-
   await redis_connection(); 
-
-  const PORT = 3000;
-  console.log(`Server is running on port ${PORT}`);
+  console.log(`Server is running on port ${port}`);
 });

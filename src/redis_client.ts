@@ -1,7 +1,18 @@
 import { createClient } from "redis";
 
 const client = createClient({
-    url: "redis://redis:6379" // 'redis' = Docker service name
+  url: process.env.REDIS_URL || "redis://redis:6379",
+
+  socket: {
+    reconnectStrategy: (retries: number) => {
+      if (retries > 5) {
+        console.error("Redis: Maximum retries reached");
+        return new Error("Too many retries");
+      }
+
+      return Math.min(retries * 100, 5000);
+    },
+  },
 });
 
 const redis_connection = async () =>{

@@ -1,7 +1,7 @@
-const redis = require("redis");
+import redis from "redis";
 import express from "express";
 
-const router = express.Router();
+const redis_two_router = express.Router();
 
 const redisClient = redis.createClient({
   socket: {
@@ -39,7 +39,7 @@ const checkCache = async (req: any, res: any, next: any) => {
 };
 
 // Endpoint for fetching data with caching
-router.get("/api/users", checkCache, (req: any, res: any) => {
+redis_two_router.get("/api/users", checkCache, (req: any, res: any) => {
   // This code will only execute if the data is not in the cache
   console.log("Fetching data from the API...");
 });
@@ -53,7 +53,7 @@ router.get("/api/users", checkCache, (req: any, res: any) => {
 // });
 // // Start the server
 // const PORT = 3000;
-// router.listen(PORT, async () => {
+// redis_two_router.listen(PORT, async () => {
 //   if (!redisClient.isOpen) {
 //     redisClient.on("error", (error: any) => console.error(`Error : ${error}`));
 
@@ -70,4 +70,4 @@ router.get("/api/users", checkCache, (req: any, res: any) => {
 //   console.log(`Server is running on port ${PORT}`);
 // });
 
-export default router;
+export {redis_two_router};

@@ -10,7 +10,7 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({extended:true}));
 
-const PORT = 4000;
+const PORT = 3000;
 
 (async()=>{
     if (!client.isOpen) { 
@@ -50,7 +50,7 @@ app.post("/email", async(req:any, res:any)=>{
 app.get("/email/process-one", async(req:any, res:any)=>{
     const rawJob = await client.rPop(QUEUE_KEY);
     if (!rawJob) {
-        return res.status(400).json({msg: "No job in the queue!"});    
+        return res.status(404).json({msg: "No job in the queue!"});    
     }
 
     return res.status(200).json({msg: "Email sent!", job: JSON.parse(rawJob)});
