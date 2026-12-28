@@ -1,8 +1,8 @@
 import axios from "axios";
-import express, {Router} from "express";
+import {Router} from "express";
 import type {Request, Response } from "express";
 import {client } from "../redis_client.ts";
-const router = Router();
+const redis_one_router = Router();
 const USERS_API = "https://jsonplaceholder.typicode.com/users/";
 
 // const client = createClient({
@@ -13,9 +13,8 @@ const USERS_API = "https://jsonplaceholder.typicode.com/users/";
 // });
 
 
-router.get("/users", async (req: Request, res: Response) => {
+redis_one_router.get("/users", async (req: Request, res: Response) => {
   try {
-    await client.connect();
     axios.get(`${USERS_API}`).then(function (response: any) {
       const users = response.data;
       console.log("Users retrieved from the API");
@@ -26,8 +25,8 @@ router.get("/users", async (req: Request, res: Response) => {
   }
 });
 
-router.get("/cached-users", async (req: Request, res: Response) => {
-  try {
+redis_one_router.get("/cached-users", async (req: Request, res: Response) => {
+  try {    
     const cached = await client.get("users");
     if (cached) {
       console.log("Users retrieved from Redis cache!");
@@ -47,7 +46,7 @@ router.get("/cached-users", async (req: Request, res: Response) => {
   }
 });
 
-router.get('/delete', async (req: Request, res: Response) => {
+redis_one_router.get('/delete', async (req: Request, res: Response) => {
   try {
     const result = await client.del('users');
     if (result === 1) {
@@ -65,4 +64,4 @@ router.get('/delete', async (req: Request, res: Response) => {
   }
 });
 
-export default router;
+export default redis_one_router;
